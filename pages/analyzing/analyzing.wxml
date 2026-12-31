@@ -11,6 +11,11 @@
   <view class="card">
     <view class="section-title">分析步骤</view>
     <view class="step" wx:for="{{steps}}" wx:key="*this">{{index + 1}}. {{item}}</view>
-    <view class="muted note">原型阶段使用模拟进度和模拟报告，真实分析接入后这里会显示任务状态。</view>
+    <view class="muted note">视频上传到本地后端做真实姿态分析，约需 5–15 秒。</view>
+    <view wx:if="{{errorText}}">
+      <view class="muted note">{{errorText}}</view>
+      <button class="btn-primary" bindtap="retry">重试真实分析</button>
+      <button class="btn-secondary" bindtap="useMock">先看模拟报告</button>
+    </view>
   </view>
 </view>

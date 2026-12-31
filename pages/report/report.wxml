@@ -1,11 +1,15 @@
 <view class="container" wx:if="{{record}}">
   <view class="card">
-    <view class="tag">模拟报告</view>
+    <view class="tag">{{record.report.isMock ? '模拟报告' : '真实分析'}}</view>
     <view class="tag">{{record.report.racketHandText}}</view>
     <view class="title report-title">{{record.report.actionName}}动作报告</view>
     <view class="muted">{{record.createdAtText}} · {{record.sourceText}}<text wx:if="{{record.durationText}}"> · {{record.durationText}}</text></view>
     <video wx:if="{{record.videoPath}}" class="preview" src="{{record.videoPath}}" controls></video>
     <view wx:else class="sample-box">关键帧占位：准备 / 引拍 / 击球 / 回位</view>
+    <view wx:if="{{record.report.keyframes && record.report.keyframes.length}}">
+      <view class="section-title">关键帧（引拍 / 击球 / 随挥）</view>
+      <image wx:for="{{record.report.keyframes}}" wx:key="name" src="{{item.src}}" mode="widthFix" style="width: 31%; margin: 1%; border-radius: 8rpx;"></image>
+    </view>
     <view class="subtitle">{{record.report.summary}}</view>
     <view class="muted">视频质量：{{record.report.videoQuality}}</view>
   </view>
