@@ -2,7 +2,7 @@
   <view class="card">
     <view class="tag">模拟报告</view>
     <view class="tag">{{record.report.racketHandText}}</view>
-    <view class="title report-title">高远球动作报告</view>
+    <view class="title report-title">{{record.report.actionName}}动作报告</view>
     <view class="muted">{{record.createdAtText}} · {{record.sourceText}}<text wx:if="{{record.durationText}}"> · {{record.durationText}}</text></view>
     <video wx:if="{{record.videoPath}}" class="preview" src="{{record.videoPath}}" controls></video>
     <view wx:else class="sample-box">关键帧占位：准备 / 引拍 / 击球 / 回位</view>

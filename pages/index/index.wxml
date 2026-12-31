@@ -1,8 +1,9 @@
 <view class="container">
   <view class="card hero">
-    <view class="tag">个人版原型</view>
-    <view class="tag">第一版：高远球</view>
-    <view class="title hero-title">拍一段高远球，看看动作哪里能改</view>
+    <image class="brand-icon" src="/assets/icon.png" mode="aspectFit"></image>
+    <view class="tag">微羽 · 个人版原型</view>
+    <view class="tag">首个技术：高远球</view>
+    <view class="title hero-title">拍一段技术动作，看看哪里能改</view>
     <view class="subtitle">录制或上传 5–15 秒视频，查看准备、引拍、击球和回位四个阶段的建议。</view>
     <button class="btn-primary" bindtap="startAnalysis">开始分析</button>
     <view class="muted note">当前为模拟报告，用于验证小程序流程，尚未接入真实动作分析。</view>
@@ -19,7 +20,7 @@
 
   <view class="card">
     <view class="section-title">个人版先做什么</view>
-    <view class="muted">只分析高远球，只服务个人记录。社区、分享和排行榜等个人版跑通后再拓展。</view>
+    <view class="muted">当前先分析高远球，后续扩展杀球、吊球、步法等技术。个人版先做好个人记录，社区与交友互动随后拓展。</view>
     <button class="btn-secondary" bindtap="openHistory">查看历史记录</button>
   </view>
 </view>

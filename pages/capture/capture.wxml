@@ -1,6 +1,7 @@
 <view class="container">
   <view class="card">
-    <view class="section-title">动作：高远球</view>
+    <view class="section-title">技术动作：高远球</view>
+    <view class="muted">高远球是首个支持的技术，杀球、吊球、步法等会陆续加入。</view>
     <view class="muted">选择持拍手，报告会按这一侧分析。</view>
     <view class="hand-row">
       <view class="hand {{racketHand === 'right' ? 'active' : ''}}" data-hand="right" bindtap="chooseHand">右手持拍</view>

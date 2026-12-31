@@ -9,7 +9,7 @@ page {
   border-radius: 24rpx;
   padding: 32rpx;
   margin-bottom: 24rpx;
-  box-shadow: 0 8rpx 28rpx rgba(15, 81, 50, 0.07);
+  box-shadow: 0 8rpx 28rpx rgba(27, 34, 82, 0.10);
 }
 .title { font-size: 44rpx; font-weight: 700; line-height: 1.25; }
 .subtitle { color: #66736a; font-size: 28rpx; line-height: 1.55; margin-top: 14rpx; }
@@ -22,13 +22,13 @@ page {
   line-height: 88rpx;
   margin-top: 24rpx;
 }
-.btn-primary { background: #0f5132; color: #fff; }
-.btn-secondary { background: #e7f0e9; color: #0f5132; }
+.btn-primary { background: #1b2252; color: #fff; }
+.btn-secondary { background: #e7f0e9; color: #1b2252; }
 .btn-primary::after, .btn-secondary::after { border: none; }
 .tag {
   display: inline-block;
   background: #e7f0e9;
-  color: #0f5132;
+  color: #1b2252;
   border-radius: 999rpx;
   padding: 8rpx 18rpx;
   font-size: 24rpx;

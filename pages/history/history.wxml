@@ -2,12 +2,12 @@
   <view class="card">
     <view class="title">历史记录</view>
     <view class="subtitle">个人版记录保存在本机原型存储中。接入后端后，再同步到你的账号。</view>
-    <button class="btn-primary" bindtap="startAnalysis">分析一段新的高远球</button>
+    <button class="btn-primary" bindtap="startAnalysis">分析一段新的技术动作</button>
   </view>
 
   <view class="card record" wx:for="{{records}}" wx:key="id" data-id="{{item.id}}" bindtap="openRecord">
     <view class="row">
-      <view class="record-title">高远球报告</view>
+      <view class="record-title">{{item.report.actionName}}报告</view>
       <view class="muted">{{item.createdAtText}}</view>
     </view>
     <view class="subtitle">{{item.report.summary}}</view>
@@ -16,6 +16,6 @@
   </view>
 
   <view class="card" wx:if="{{records.length === 0}}">
-    <view class="subtitle">还没有记录。拍一段高远球，生成你的第一份报告。</view>
+    <view class="subtitle">还没有记录。拍一段技术动作，生成你的第一份报告。</view>
   </view>
 </view>

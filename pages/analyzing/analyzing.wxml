@@ -1,7 +1,7 @@
 <view class="container">
   <view class="card center">
     <view class="spinner">🏸</view>
-    <view class="title">正在分析高远球</view>
+    <view class="title">正在分析技术动作</view>
     <view class="subtitle">{{stepText}}</view>
     <view class="progress-track">
       <view class="progress-bar" style="width: {{progress}}%;"></view>
