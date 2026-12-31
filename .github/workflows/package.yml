@@ -20,22 +20,22 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p dist/badminton-clear-miniprogram
+          mkdir -p dist/betterminton
           tar \
             --exclude='./.git' \
             --exclude='./.github' \
             --exclude='./dist' \
             --exclude='*.zip' \
-            -cf - . | tar -xf - -C dist/badminton-clear-miniprogram
+            -cf - . | tar -xf - -C dist/betterminton
           cd dist
-          zip -qr badminton-clear-miniprogram.zip badminton-clear-miniprogram
-          ls -lh badminton-clear-miniprogram.zip
+          zip -qr betterminton.zip betterminton
+          ls -lh betterminton.zip
 
       - name: Upload zip artifact
         uses: actions/upload-artifact@v7
         with:
-          name: badminton-clear-miniprogram
-          path: dist/badminton-clear-miniprogram.zip
+          name: betterminton
+          path: dist/betterminton.zip
           if-no-files-found: error
 
       - name: Publish zip to GitHub Release
@@ -45,9 +45,9 @@ jobs:
         shell: bash
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            dist/badminton-clear-miniprogram.zip \
+            dist/betterminton.zip \
             --title "$GITHUB_REF_NAME" \
             --generate-notes || \
           gh release upload "$GITHUB_REF_NAME" \
-            dist/badminton-clear-miniprogram.zip \
+            dist/betterminton.zip \
             --clobber

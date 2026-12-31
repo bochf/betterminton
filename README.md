@@ -4,9 +4,9 @@
 
 ## 如何打开
 
-1. 解压原型压缩包，确认能看到 `badminton-clear-miniprogram` 文件夹。
+1. 解压原型压缩包，确认能看到 `betterminton` 文件夹。
 2. 安装并打开微信开发者工具，用小程序管理员微信扫码登录。
-3. 点击“导入项目”，目录选择 `badminton-clear-miniprogram` 文件夹本身，不要选压缩包，也不要选它的上一级目录。
+3. 点击“导入项目”，目录选择 `betterminton` 文件夹本身，不要选压缩包，也不要选它的上一级目录。
 4. 项目配置里已填入正式 AppID，导入时不要改成测试号；如果工具询问后端服务，现阶段选择不使用云服务。
 5. 点击“导入”，等待编译完成，模拟器应显示“羽毛球动作分析”首页。
 6. 编译正常后，可点击“预览”用管理员微信扫码，在真机上验证录制、上传和视频预览。
@@ -46,7 +46,7 @@
 
 仓库：https://github.com/bochf/betterminton
 
-推送到 `main` 分支后，GitHub Actions 的 `Package mini program` workflow 会自动生成 `badminton-clear-miniprogram.zip`，可在仓库的 Actions 页面下载 artifact。也可以在 Actions 页面手动运行该 workflow。
+推送到 `main` 分支后，GitHub Actions 的 `Package mini program` workflow 会自动生成 `betterminton.zip`，可在仓库的 Actions 页面下载 artifact。也可以在 Actions 页面手动运行该 workflow。
 
 打版本标签时，zip 还会自动发布到 GitHub Release：
 
