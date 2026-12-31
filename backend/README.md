@@ -10,8 +10,8 @@ Flask + MediaPipe Pose 容器服务，小程序用 `wx.cloud.callContainer` 调�
 
 ## 本地测试
 ```bash
-uv sync
-uv run python app.py   # 默认 80 端口，可用 PORT 环境变量改
+pip install -r requirements.txt
+python app.py   # 默认 80 端口，可用 PORT 环境变量改
 curl -F video=@test.mp4 -F hand=right http://127.0.0.1/analyze
 ```
 
@@ -33,12 +33,7 @@ wx.cloud.callContainer({
 小程序先 `wx.cloud.uploadFile` 把视频存云存储，再把 fileID 传给容器下载分析。
 
 ## 本地免费跑通（开发测试）
-1. Windows PowerShell 在本目录运行以下命令，再启动脚本（仅对当前窗口生效；关闭窗口后恢复）：
-   ```powershell
-   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-   .\start_local.ps1
-   ```
-   首次启动时会由 `uv` 自动创建环境并安装依赖。
+1. Windows PowerShell 在本目录运行 `.\start_local.ps1`（首次自动装依赖）
 2. 小程序 `utils/config.js` 默认连 `http://127.0.0.1:18080`（模拟器）；
    真机调试改成脚本打印的局域网 IP，手机电脑同一 Wi-Fi
 3. 微信开发者工具 → 详情 → 本地设置 → 勾选“不校验合法域名…”

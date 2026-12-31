@@ -34,8 +34,9 @@ def analyze():
         capture_output=True, text=True, timeout=300)
     report_path = os.path.join(out_dir, "report.json")
     if proc.returncode != 0 or not os.path.exists(report_path):
+        print("ANALYZE FAILED:\n", proc.stderr[-2000:], flush=True)
         return jsonify(ok=False, error="analysis failed",
-                       detail=proc.stderr[-500:]), 500
+                       detail=proc.stderr[-800:]), 500
     with open(report_path, encoding="utf-8") as fh:
         report = json.load(fh)
     # 关键帧 base64 附带（小程序直接显示；后续可改存云存储返回 fileID）
