@@ -1,0 +1,25 @@
+<view class="container">
+  <view class="card hero">
+    <view class="tag">个人版原型</view>
+    <view class="tag">第一版：高远球</view>
+    <view class="title hero-title">拍一段高远球，看看动作哪里能改</view>
+    <view class="subtitle">录制或上传 5–15 秒视频，查看准备、引拍、击球和回位四个阶段的建议。</view>
+    <button class="btn-primary" bindtap="startAnalysis">开始分析</button>
+    <view class="muted note">当前为模拟报告，用于验证小程序流程，尚未接入真实动作分析。</view>
+  </view>
+
+  <view class="card" wx:if="{{latest}}">
+    <view class="row">
+      <view class="section-title no-margin">最近报告</view>
+      <view class="muted">{{latest.createdAtText}}</view>
+    </view>
+    <view class="subtitle">{{latest.report.summary}}</view>
+    <button class="btn-secondary" bindtap="openLatest">查看报告</button>
+  </view>
+
+  <view class="card">
+    <view class="section-title">个人版先做什么</view>
+    <view class="muted">只分析高远球，只服务个人记录。社区、分享和排行榜等个人版跑通后再拓展。</view>
+    <button class="btn-secondary" bindtap="openHistory">查看历史记录</button>
+  </view>
+</view>

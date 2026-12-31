@@ -1,0 +1,12 @@
+.center { text-align: center; padding: 56rpx 32rpx; }
+.spinner { font-size: 76rpx; margin-bottom: 24rpx; }
+.progress-track {
+  height: 18rpx;
+  background: #e7f0e9;
+  border-radius: 999rpx;
+  overflow: hidden;
+  margin: 36rpx 0 16rpx;
+}
+.progress-bar { height: 100%; background: #0f5132; border-radius: 999rpx; transition: width .4s ease; }
+.step { font-size: 29rpx; padding: 14rpx 0; border-bottom: 1rpx solid #edf1ed; }
+.note { margin-top: 20rpx; }

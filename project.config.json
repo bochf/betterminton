@@ -1,0 +1,16 @@
+{
+  "description": "羽毛球高远球动作分析个人版原型",
+  "packOptions": { "ignore": [] },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": false
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.4.0",
+  "appid": "wx728d51a8ededd19c",
+  "projectname": "badminton-clear-miniprogram",
+  "condition": {}
+}

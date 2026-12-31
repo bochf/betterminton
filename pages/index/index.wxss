@@ -1,0 +1,4 @@
+.hero { padding: 40rpx 32rpx; }
+.hero-title { margin-top: 28rpx; }
+.note { margin-top: 20rpx; }
+.no-margin { margin-bottom: 0; }

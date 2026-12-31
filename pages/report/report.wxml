@@ -1,0 +1,53 @@
+<view class="container" wx:if="{{record}}">
+  <view class="card">
+    <view class="tag">模拟报告</view>
+    <view class="tag">{{record.report.racketHandText}}</view>
+    <view class="title report-title">高远球动作报告</view>
+    <view class="muted">{{record.createdAtText}} · {{record.sourceText}}<text wx:if="{{record.durationText}}"> · {{record.durationText}}</text></view>
+    <video wx:if="{{record.videoPath}}" class="preview" src="{{record.videoPath}}" controls></video>
+    <view wx:else class="sample-box">关键帧占位：准备 / 引拍 / 击球 / 回位</view>
+    <view class="subtitle">{{record.report.summary}}</view>
+    <view class="muted">视频质量：{{record.report.videoQuality}}</view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">四个阶段</view>
+    <view class="phase" wx:for="{{record.report.phases}}" wx:key="name">
+      <view class="row">
+        <view class="phase-name">{{item.name}}</view>
+        <view class="phase-level">{{item.level}}</view>
+      </view>
+      <view class="bar-track"><view class="bar" style="width: {{item.percent}}%;"></view></view>
+      <view class="muted">{{item.note}}</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">做得较好的地方</view>
+    <view class="list-item" wx:for="{{record.report.strengths}}" wx:key="*this">✓ {{item}}</view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">优先改进</view>
+    <view class="issue" wx:for="{{record.report.issues}}" wx:key="title">
+      <view class="row">
+        <view class="issue-title">{{index + 1}}. {{item.title}}</view>
+        <view class="muted">{{item.time}}</view>
+      </view>
+      <view class="muted">{{item.detail}}</view>
+      <view class="suggestion">建议：{{item.suggestion}}</view>
+    </view>
+  </view>
+
+  <view class="card drill">
+    <view class="section-title">{{record.report.drill.title}}</view>
+    <view class="subtitle">{{record.report.drill.detail}}</view>
+  </view>
+
+  <button class="btn-primary" bindtap="analyzeAgain">再分析一段</button>
+  <button class="btn-secondary" bindtap="openHistory">查看历史记录</button>
+  <button class="btn-secondary danger" bindtap="deleteRecord">删除这条记录</button>
+</view>
+<view class="container" wx:else>
+  <view class="card"><view class="subtitle">没有找到这份报告。</view></view>
+</view>

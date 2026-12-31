@@ -1,0 +1,20 @@
+.diagram {
+  position: relative;
+  height: 360rpx;
+  margin-top: 32rpx;
+  border-radius: 20rpx;
+  background: linear-gradient(135deg, #dcefe2, #f7fbf7);
+  overflow: hidden;
+}
+.court-label { position: absolute; left: 28rpx; top: 24rpx; color: #0f5132; font-size: 26rpx; }
+.player, .camera {
+  position: absolute;
+  border-radius: 999rpx;
+  padding: 16rpx 24rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+.player { left: 70rpx; top: 130rpx; background: #0f5132; color: #fff; }
+.camera { right: 36rpx; bottom: 44rpx; background: #fff; color: #0f5132; }
+.check { font-size: 29rpx; line-height: 1.5; padding: 14rpx 0; border-bottom: 1rpx solid #edf1ed; }
+.check:last-of-type { border-bottom: none; }

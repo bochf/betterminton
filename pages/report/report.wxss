@@ -1,0 +1,27 @@
+.report-title { margin: 24rpx 0 12rpx; }
+.preview { width: 100%; height: 420rpx; border-radius: 18rpx; background: #111; margin-top: 24rpx; }
+.sample-box {
+  height: 260rpx;
+  border-radius: 18rpx;
+  background: #dcefe2;
+  color: #0f5132;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  margin-top: 24rpx;
+  padding: 0 24rpx;
+  text-align: center;
+}
+.phase { padding: 20rpx 0; border-bottom: 1rpx solid #edf1ed; }
+.phase:last-child { border-bottom: none; }
+.phase-name, .issue-title { font-size: 30rpx; font-weight: 700; }
+.phase-level { color: #0f5132; font-weight: 600; }
+.bar-track { height: 14rpx; background: #e7f0e9; border-radius: 999rpx; overflow: hidden; margin: 16rpx 0; }
+.bar { height: 100%; background: #16804f; border-radius: 999rpx; }
+.list-item { font-size: 29rpx; line-height: 1.55; padding: 10rpx 0; }
+.issue { padding: 22rpx 0; border-bottom: 1rpx solid #edf1ed; }
+.issue:last-child { border-bottom: none; }
+.suggestion { color: #0f5132; font-size: 28rpx; line-height: 1.55; margin-top: 12rpx; }
+.drill { background: #eef7f0; }
+.danger { color: #b42318; background: #fff1f0; }

@@ -1,0 +1,16 @@
+<view class="container">
+  <view class="card center">
+    <view class="spinner">🏸</view>
+    <view class="title">正在分析高远球</view>
+    <view class="subtitle">{{stepText}}</view>
+    <view class="progress-track">
+      <view class="progress-bar" style="width: {{progress}}%;"></view>
+    </view>
+    <view class="muted">{{progress}}%</view>
+  </view>
+  <view class="card">
+    <view class="section-title">分析步骤</view>
+    <view class="step" wx:for="{{steps}}" wx:key="*this">{{index + 1}}. {{item}}</view>
+    <view class="muted note">原型阶段使用模拟进度和模拟报告，真实分析接入后这里会显示任务状态。</view>
+  </view>
+</view>
