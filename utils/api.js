@@ -12,7 +12,7 @@ function analyzeVideo(videoPath, racketHand, onProgress) {
         try {
           const data = JSON.parse(res.data);
           if (data.ok) resolve(data);
-          else reject(new Error(data.error || '分析失败'));
+          else reject(new Error((data.error || '分析失败') + (data.detail ? '：' + data.detail.slice(-300) : '')));
         } catch (e) {
           reject(new Error('后端返回异常'));
         }
