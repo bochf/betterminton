@@ -5,7 +5,7 @@
 用法: python analysis.py <video.mp4> [--hand right] [--technique clear] [--out DIR]
 输出: report.json + annotated.mp4（骨架叠加）+ keyframes/*.jpg
 """
-import argparse, json, math, os, sys
+import argparse, json, math, os, subprocess, sys
 import cv2
 import mediapipe as mp
 
@@ -53,9 +53,43 @@ def main():
         SH, EL, WR, HIP, KNEE, ANK = L_SHOULDER, L_ELBOW, L_WRIST, L_HIP, L_KNEE, L_ANKLE
         O_SH, O_HIP = R_SHOULDER, R_HIP
 
+    # 手机上传的视频可能画面横躺（旋转标记被浏览器转码剥掉，关键帧里人是侧躺的）。
+    # 先抽样检测人体轴向：头-脚连线接近水平就把所有帧转正。
     cap = cv2.VideoCapture(args.video)
     fps = cap.get(cv2.CAP_PROP_FPS) or 25
     W = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)); H = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    auto_rotate = None
+    probe_pose = mp.solutions.pose.Pose(static_image_mode=True, model_complexity=1,
+                                        min_detection_confidence=0.5)
+    horizontal = vertical = head_right = head_left = 0
+    idx = 0
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        if idx % 10 == 0:
+            res = probe_pose.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+            if res.pose_landmarks:
+                lm = res.pose_landmarks.landmark
+                dx = lm[NOSE].x - (lm[L_ANKLE].x + lm[R_ANKLE].x) / 2
+                dy = lm[NOSE].y - (lm[L_ANKLE].y + lm[R_ANKLE].y) / 2
+                if abs(dx) > abs(dy) * 1.5:
+                    horizontal += 1
+                    if dx > 0:
+                        head_right += 1
+                    else:
+                        head_left += 1
+                elif abs(dy) > abs(dx) * 1.5:
+                    vertical += 1
+        idx += 1
+    probe_pose.close()
+    cap.release()
+    if horizontal > vertical and horizontal >= 2:
+        # 头在右侧 -> 逆时针转正；头在左侧 -> 顺时针转正
+        auto_rotate = cv2.ROTATE_90_COUNTERCLOCKWISE if head_right >= head_left \
+            else cv2.ROTATE_90_CLOCKWISE
+        W, H = H, W
+    cap = cv2.VideoCapture(args.video)
     writer = cv2.VideoWriter(os.path.join(args.out, "annotated.mp4"),
                              cv2.VideoWriter_fourcc(*"mp4v"), fps, (W, H))
 
@@ -67,6 +101,8 @@ def main():
     while True:
         ok, frame = cap.read()
         if not ok: break
+        if auto_rotate is not None:
+            frame = cv2.rotate(frame, auto_rotate)
         raw_frames.append(frame.copy())
         res = pose.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
         if res.pose_landmarks:
