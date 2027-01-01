@@ -118,8 +118,12 @@ def main():
             if not f or speed_s[i] is None:
                 return False
             ea = angle((f[SH][0], f[SH][1]), (f[EL][0], f[EL][1]), (f[WR][0], f[WR][1]))
-            return (f[SH][1] < f[WR][1] < f[KNEE][1] + 0.05
-                    and ea is not None and ea > 110 and speed_s[i] > 0.8)
+            # 击球点在腰部附近（髋上下小范围）、手臂基本伸直、手腕向上挥动；
+            # 排除随挥/头顶挥拍时手腕速度峰值造成的误检
+            rising = i > 0 and wrist_y_s[i] is not None and wrist_y_s[i-1] is not None \
+                and wrist_y_s[i] < wrist_y_s[i-1]
+            return (f[HIP][1] - 0.08 < f[WR][1] < f[KNEE][1]
+                    and ea is not None and ea > 135 and speed_s[i] > 0.8 and rising)
         order = sorted([i for i in range(len(frames)) if is_serve_contact(i)],
                        key=lambda i: -speed_s[i])
     else:
