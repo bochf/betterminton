@@ -7,12 +7,15 @@
 健康检查：GET /  或 GET /health
 """
 import base64, json, os, subprocess, sys, tempfile, uuid
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024  # 100MB
 
 @app.get("/")
+def index():
+    return send_from_directory(os.path.join(os.path.dirname(__file__), "static"), "index.html")
+
 @app.get("/health")
 def health():
     return jsonify(ok=True, service="weiyu-backend")
