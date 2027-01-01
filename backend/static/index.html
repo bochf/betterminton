@@ -114,10 +114,16 @@
     <div class="logo">🏸</div>
     <h1>微 羽</h1>
     <div class="sub">羽毛球技术动作分析</div>
-    <div class="badge">当前支持 · 高远球</div>
+    <div class="badge">高远球 · 杀球 · 正手发高远球</div>
   </header>
 
   <div class="card">
+    <div class="label">技 术 动 作</div>
+    <div class="seg" id="tech-seg" style="margin-bottom:16px">
+      <button type="button" data-tech="clear" class="on">高远球</button>
+      <button type="button" data-tech="smash">杀球</button>
+      <button type="button" data-tech="serve">发高远球</button>
+    </div>
     <div class="label">持 拍 手</div>
     <div class="seg" id="hand-seg">
       <button type="button" data-hand="right" class="on">右手持拍</button>
@@ -146,6 +152,13 @@
 </div>
 <script>
 let hand = 'right';
+let technique = 'clear';
+document.querySelectorAll('#tech-seg button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#tech-seg button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); technique = b.dataset.tech;
+  });
+});
 document.querySelectorAll('#hand-seg button').forEach(b => {
   b.addEventListener('click', () => {
     document.querySelectorAll('#hand-seg button').forEach(x => x.classList.remove('on'));
@@ -175,6 +188,7 @@ go.addEventListener('click', async () => {
   const form = new FormData();
   form.append('video', chosen);
   form.append('hand', hand);
+  form.append('technique', technique);
   try {
     const resp = await fetch('/analyze', { method: 'POST', body: form });
     const data = await resp.json();
@@ -195,21 +209,44 @@ function phase(name, percent, note) {
 function render(d) {
   const scores = [];
   let body = '';
+  const techName = {clear:'高远球', smash:'杀球', serve:'正手发高远球'}[d.technique] || '高远球';
   d.strokes.forEach(s => {
-    const a = Math.max(10, Math.min(100, s.wrist_above_head_ratio * 300));
-    const b = s.elbow_angle_at_contact_deg / 180 * 100;
-    const c = s.follow_through_below_hip ? 85 : 50;
-    scores.push(a, b, c);
     body += `<h3>第 ${s.stroke} 拍 · 击球于 ${s.contact_time_s} 秒</h3>`;
-    body += phase('击球点高度', a, `手腕高于头顶约身高的 ${Math.round(s.wrist_above_head_ratio*100)}%`);
-    body += phase('手臂伸展', b, `击球瞬间肘角 ${s.elbow_angle_at_contact_deg}° · 膝角 ${s.knee_angle_at_contact_deg}°`);
-    body += phase('随挥完整度', c, s.follow_through_below_hip ? '随挥完整，手腕自然下放过髋' : '随挥后手腕没有下放到髋部以下');
+    if (d.technique === 'serve') {
+      const a = Math.max(10, 100 - Math.abs(s.contact_height_vs_hip_ratio) * 300);
+      const b = s.elbow_angle_at_contact_deg / 180 * 100;
+      const c = Math.min(100, s.wrist_speed_peak / 1.4 * 100);
+      const e = s.follow_through_up ? 85 : 50;
+      scores.push(a, b, c, e);
+      body += phase('击球点高度', a, `击球点相对髋部 ${Math.round(s.contact_height_vs_hip_ratio*100)}% 身高（腰部附近最佳）`);
+      body += phase('手臂伸展', b, `击球瞬间肘角 ${s.elbow_angle_at_contact_deg}°`);
+      body += phase('挥拍速度', c, `手腕峰值速度 ${s.wrist_speed_peak}`);
+      body += phase('随挥上送', e, s.follow_through_up ? '随挥充分，手臂上送' : '随挥不充分');
+    } else if (d.technique === 'smash') {
+      const a = Math.max(10, Math.min(100, s.wrist_above_head_ratio * 300));
+      const b = Math.min(100, s.wrist_speed_peak / 1.6 * 100);
+      const c = Math.min(100, s.trunk_lean_deg / 25 * 100);
+      const e = s.follow_through_below_hip ? 85 : 50;
+      scores.push(a, b, c, e);
+      body += phase('击球点高度', a, `手腕高于头顶约身高的 ${Math.round(s.wrist_above_head_ratio*100)}%`);
+      body += phase('挥拍速度', b, `手腕峰值速度 ${s.wrist_speed_peak}`);
+      body += phase('躯干前倾', c, `击球瞬间躯干前倾 ${s.trunk_lean_deg}°`);
+      body += phase('随挥完整度', e, s.follow_through_below_hip ? '随挥完整，手腕下放过髋' : '随挥不完整');
+    } else {
+      const a = Math.max(10, Math.min(100, s.wrist_above_head_ratio * 300));
+      const b = s.elbow_angle_at_contact_deg / 180 * 100;
+      const c = s.follow_through_below_hip ? 85 : 50;
+      scores.push(a, b, c);
+      body += phase('击球点高度', a, `手腕高于头顶约身高的 ${Math.round(s.wrist_above_head_ratio*100)}%`);
+      body += phase('手臂伸展', b, `击球瞬间肘角 ${s.elbow_angle_at_contact_deg}° · 膝角 ${s.knee_angle_at_contact_deg}°`);
+      body += phase('随挥完整度', c, s.follow_through_below_hip ? '随挥完整，手腕自然下放过髋' : '随挥后手腕没有下放到髋部以下');
+    }
   });
   const total = scores.length ? Math.round(scores.reduce((x,y)=>x+y,0)/scores.length) : 0;
   let html = `<div class="report-head">
       <div class="score-ring" style="--p:${total}%"><b>${total}</b><span>综合评分</span></div>
-      <div><h2>高远球动作报告</h2>
-      <div class="muted">真实分析 · 检出 ${d.strokes_detected} 次高远球<br>姿态关键点覆盖率 ${Math.round(d.pose_coverage*100)}%</div></div>
+      <div><h2>${techName}动作报告</h2>
+      <div class="muted">真实分析 · 检出 ${d.strokes_detected} 次${techName}<br>姿态关键点覆盖率 ${Math.round(d.pose_coverage*100)}%</div></div>
     </div>` + body;
   html += '<h3>💡 改进建议</h3>' + d.advice.map(a => `<div class="advice">${a}</div>`).join('');
   const kf = Object.keys(d.keyframes || {}).sort();

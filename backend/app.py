@@ -27,13 +27,16 @@ def analyze():
     hand = request.form.get("hand", "right")
     if hand not in ("right", "left"):
         hand = "right"
+    technique = request.form.get("technique", "clear")
+    if technique not in ("clear", "smash", "serve"):
+        technique = "clear"
     work = tempfile.mkdtemp(prefix="weiyu-")
     video_path = os.path.join(work, "input.mp4")
     request.files["video"].save(video_path)
     out_dir = os.path.join(work, "output")
     proc = subprocess.run(
         [sys.executable, os.path.join(os.path.dirname(__file__), "analyze_clear.py"),
-         video_path, "--hand", hand, "--out", out_dir],
+         video_path, "--hand", hand, "--technique", technique, "--out", out_dir],
         capture_output=True, text=True, timeout=300)
     report_path = os.path.join(out_dir, "report.json")
     if proc.returncode != 0 or not os.path.exists(report_path):

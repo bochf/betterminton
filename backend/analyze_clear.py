@@ -39,6 +39,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video")
     ap.add_argument("--hand", choices=["right", "left"], default="right")
+    ap.add_argument("--technique", choices=["clear", "smash", "serve"], default="clear")
     ap.add_argument("--out", default="output")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
@@ -100,8 +101,29 @@ def main():
         ea = angle((f[SH][0], f[SH][1]), (f[EL][0], f[EL][1]), (f[WR][0], f[WR][1]))
         # 击球瞬间手臂基本伸直且手腕高于肩，排除引拍时的手腕高点误检
         return ea is not None and ea > 140 and f[WR][1] < f[SH][1]
-    order = sorted([i for i in range(len(frames)) if is_contact(i)],
-                   key=lambda i: wrist_y_s[i])
+    # 手腕速度（归一化坐标/秒，平滑）
+    wrist_x = [f[WR][0] if f else None for f in frames]
+    wrist_x_s = smooth(wrist_x, 5)
+    speed = [0.0] * len(frames)
+    for i in range(1, len(frames)):
+        if None not in (wrist_x_s[i], wrist_x_s[i-1], wrist_y_s[i], wrist_y_s[i-1]):
+            speed[i] = math.hypot(wrist_x_s[i]-wrist_x_s[i-1],
+                                  wrist_y_s[i]-wrist_y_s[i-1]) * fps
+    speed_s = smooth(speed, 3)
+    if args.technique == "serve":
+        # 正手发高远球：下手发球，击球点在腰部附近、手腕速度峰值
+        def is_serve_contact(i):
+            f = frames[i]
+            if not f or speed_s[i] is None:
+                return False
+            ea = angle((f[SH][0], f[SH][1]), (f[EL][0], f[EL][1]), (f[WR][0], f[WR][1]))
+            return (f[SH][1] < f[WR][1] < f[KNEE][1] + 0.05
+                    and ea is not None and ea > 110 and speed_s[i] > 0.8)
+        order = sorted([i for i in range(len(frames)) if is_serve_contact(i)],
+                       key=lambda i: -speed_s[i])
+    else:
+        order = sorted([i for i in range(len(frames)) if is_contact(i)],
+                       key=lambda i: wrist_y_s[i])
     for i in order:
         if all(abs(i - p) >= min_gap for p in peaks):
             peaks.append(i)
@@ -152,6 +174,13 @@ def main():
             "backswing_min_elbow_deg": round(backswing_elbow) if backswing_elbow else None,
             "knee_angle_at_contact_deg": round(knee_angle) if knee_angle else None,
             "follow_through_below_hip": bool(follow_wrist_y and follow_wrist_y > hip_y),
+            "wrist_speed_peak": round(max([speed_s[i] or 0 for i in range(max(0,p-int(0.3*fps)), min(len(frames), p+int(0.3*fps)))]), 2),
+            "trunk_lean_deg": round(math.degrees(math.atan2(
+                abs((f[L_SHOULDER][0]+f[R_SHOULDER][0])/2 - (f[L_HIP][0]+f[R_HIP][0])/2),
+                abs((f[L_HIP][1]+f[R_HIP][1])/2 - (f[L_SHOULDER][1]+f[R_SHOULDER][1])/2) or 0.001))),
+            "contact_front_offset_ratio": round(abs(f[WR][0]-f[SH][0]) * W / body_px, 3),
+            "contact_height_vs_hip_ratio": round((f[HIP][1]-f[WR][1]) * H / body_px, 3),
+            "follow_through_up": bool(post_y and min(post_y) < f[WR][1] - 0.05),
             "shoulder_width_norm": round(shoulder_w, 3),
             "hip_width_norm": round(hip_w, 3),
         })
@@ -171,28 +200,69 @@ def main():
             cv2.imwrite(os.path.join(args.out, "keyframes",
                                      f"stroke{n+1}_{label}.jpg"), img)
 
-    # 规则建议（每条对应指标）
+    # 规则建议（每条对应指标，按技术区分）
     advice = []
     for s in strokes:
-        if s["wrist_above_head_ratio"] < 0.15:
-            advice.append(f"第{s['stroke']}拍击球点偏低（手腕仅高于头顶约身高的{s['wrist_above_head_ratio']:.0%}），尽量在最高点迎球。")
-        else:
-            advice.append(f"第{s['stroke']}拍击球点高度不错（手腕高于头顶约身高的{s['wrist_above_head_ratio']:.0%}）。")
         ea = s["elbow_angle_at_contact_deg"]
-        if ea is not None and ea < 150:
-            advice.append(f"第{s['stroke']}拍击球瞬间肘部未伸直（{ea}°），发力链没有完全送出去，注意顶肘伸臂。")
-        elif ea is not None:
-            advice.append(f"第{s['stroke']}拍击球瞬间手臂伸展充分（肘角{ea}°）。")
-        if not s["follow_through_below_hip"]:
-            advice.append(f"第{s['stroke']}拍随挥不完整，击球后手腕没有自然下放到髋部以下。")
+        if args.technique == "serve":
+            ch = s["contact_height_vs_hip_ratio"]
+            if ch > 0.12:
+                advice.append(f"第{s['stroke']}拍击球点偏高（高于髋部约身高的{ch:.0%}），正手发高远球击球点应在腰部以下，注意规则与发力。")
+            elif ch < -0.18:
+                advice.append(f"第{s['stroke']}拍击球点偏低（低于髋部约身高的{-ch:.0%}），球容易发不远，击球点提到腰部附近。")
+            else:
+                advice.append(f"第{s['stroke']}拍击球点高度合适（腰部附近）。")
+            if ea is not None and ea < 140:
+                advice.append(f"第{s['stroke']}拍击球瞬间肘部弯曲较多（{ea}°），伸臂送球能让球飞得更高更远。")
+            elif ea is not None:
+                advice.append(f"第{s['stroke']}拍击球瞬间手臂伸展不错（肘角{ea}°）。")
+            if s["wrist_speed_peak"] < 0.7:
+                advice.append(f"第{s['stroke']}拍挥拍速度偏慢（手腕峰值速度{s['wrist_speed_peak']}），发高远球需要快速挥拍把球送到后场。")
+            else:
+                advice.append(f"第{s['stroke']}拍挥拍速度不错（手腕峰值速度{s['wrist_speed_peak']}）。")
+            if not s["follow_through_up"]:
+                advice.append(f"第{s['stroke']}拍随挥不充分，击球后手臂应继续向上送向左肩方向。")
+            else:
+                advice.append(f"第{s['stroke']}拍随挥充分，手臂上送明显。")
+        elif args.technique == "smash":
+            if s["wrist_above_head_ratio"] < 0.15:
+                advice.append(f"第{s['stroke']}拍击球点偏低（手腕仅高于头顶约身高的{s['wrist_above_head_ratio']:.0%}），杀球要在最高点迎球，角度才尖。")
+            else:
+                advice.append(f"第{s['stroke']}拍击球点高度不错（手腕高于头顶约身高的{s['wrist_above_head_ratio']:.0%}）。")
+            if s["contact_front_offset_ratio"] < 0.12:
+                advice.append(f"第{s['stroke']}拍击球点太靠后（在身体正上方），杀球击球点应略在身体前方。")
+            else:
+                advice.append(f"第{s['stroke']}拍击球点在身体前方，利于下压。")
+            if s["wrist_speed_peak"] < 0.9:
+                advice.append(f"第{s['stroke']}拍挥拍速度偏慢（手腕峰值速度{s['wrist_speed_peak']}），注意转体、顶肘和手腕闪动发力。")
+            else:
+                advice.append(f"第{s['stroke']}拍挥拍速度不错（手腕峰值速度{s['wrist_speed_peak']}）。")
+            if s["trunk_lean_deg"] < 8:
+                advice.append(f"第{s['stroke']}拍躯干前倾不足（{s['trunk_lean_deg']}°），杀球时收腹前倾能增加下压角度。")
+            else:
+                advice.append(f"第{s['stroke']}拍躯干前倾明显（{s['trunk_lean_deg']}°），下压意识好。")
+            if not s["follow_through_below_hip"]:
+                advice.append(f"第{s['stroke']}拍随挥不完整，击球后手腕应自然下放到髋部以下。")
         else:
-            advice.append(f"第{s['stroke']}拍随挥完整，手腕自然下放过髋。")
+            if s["wrist_above_head_ratio"] < 0.15:
+                advice.append(f"第{s['stroke']}拍击球点偏低（手腕仅高于头顶约身高的{s['wrist_above_head_ratio']:.0%}），尽量在最高点迎球。")
+            else:
+                advice.append(f"第{s['stroke']}拍击球点高度不错（手腕高于头顶约身高的{s['wrist_above_head_ratio']:.0%}）。")
+            if ea is not None and ea < 150:
+                advice.append(f"第{s['stroke']}拍击球瞬间肘部未伸直（{ea}°），发力链没有完全送出去，注意顶肘伸臂。")
+            elif ea is not None:
+                advice.append(f"第{s['stroke']}拍击球瞬间手臂伸展充分（肘角{ea}°）。")
+            if not s["follow_through_below_hip"]:
+                advice.append(f"第{s['stroke']}拍随挥不完整，击球后手腕没有自然下放到髋部以下。")
+            else:
+                advice.append(f"第{s['stroke']}拍随挥完整，手腕自然下放过髋。")
 
     report = {
         "video": os.path.basename(args.video),
         "fps": fps, "frames": len(frames),
         "pose_coverage": round(coverage, 3),
         "hand": args.hand,
+        "technique": args.technique,
         "strokes_detected": len(strokes),
         "strokes": strokes,
         "advice": advice,
