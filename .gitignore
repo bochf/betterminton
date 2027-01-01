@@ -1,5 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# 分析输出与本地产物
+output/
 dist/
 *.zip
-project.private.config.json
-node_modules/
+
+# 系统与编辑器
 .DS_Store
+.idea/
+.vscode/

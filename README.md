@@ -1,56 +1,101 @@
-# 微羽｜羽毛球技术动作分析（个人版原型）
+# 微羽 Weiyu｜羽毛球技术动作分析（网页版）
 
-「微羽」是羽毛球技术动作分析、姿势矫正与交友互动小程序；这是个人版 MVP 的可点击原型。程序图标位于 `assets/icon.png`。产品面向羽毛球多种技术动作的分析与姿势矫正，并将逐步加入交友互动；当前首个支持的技术是高远球，后续会扩展杀球、吊球、步法等。
+「微羽」是一个纯网页版羽毛球技术动作分析应用：用手机或电脑浏览器录制/上传一段视频，
+后端用 MediaPipe Pose 提取人体关键点，计算技术指标并给出训练建议。
+当前支持三种技术：**高远球、杀球、正手发高远球**，后续会扩展更多技术与姿势矫正。
 
-## 如何打开
+线上地址：https://weiyu-859967594343.us-east4.run.app
 
-1. 解压原型压缩包，确认能看到 `betterminton` 文件夹。
-2. 安装并打开微信开发者工具，用小程序管理员微信扫码登录。
-3. 点击“导入项目”，目录选择 `betterminton` 文件夹本身，不要选压缩包，也不要选它的上一级目录。
-4. 项目配置里已填入正式 AppID，导入时不要改成测试号；如果工具询问后端服务，现阶段选择不使用云服务。
-5. 点击“导入”，等待编译完成，模拟器应显示“羽毛球动作分析”首页。
-6. 编译正常后，可点击“预览”用管理员微信扫码，在真机上验证录制、上传和视频预览。
+## 功能
 
-## 建议按这个顺序点一遍
+- 录制视频或从相册/文件中选择视频上传（手机浏览器可用）
+- 选择技术（高远球 / 杀球 / 正手发高远球）与持拍手
+- 真实分析（非模拟数据）：检出击球次数、关键点覆盖率、每拍指标
+  （击球点高度、肘角、挥拍速度、随挥等，按技术区分）
+- 规则建议与关键帧（引拍 / 击球 / 随挥，带骨架叠加）
 
-1. 首页点击“开始分析”。
-2. 拍摄指引页点击“知道了，去录制或上传”。
-3. 选择持拍手；模拟器里优先点击“没有视频，先用示例走流程”。
-4. 点击“提交分析”，等待模拟进度完成。
-5. 查看技术动作报告的阶段评价、优先改进和练习建议。
-6. 进入底部“历史”，确认新记录出现；再点开记录并试一次删除。
+已知限制：击球时刻由手腕轨迹推断，可能差几帧；暂未检测球拍与羽毛球，
+以手腕位置代替击球点。分析结果仅供训练参考。
 
-模拟器里的相机和相册行为与真机不完全一致。录制、上传和视频预览的真实体验，请用“预览”扫码在真机上验证。
+## 目录结构
 
-## 原型包含
+```
+.
+├── backend/
+│   ├── app.py            # Flask 服务：网页、健康检查、/analyze 接口
+│   ├── analysis.py       # MediaPipe 姿态分析与规则建议（命令行也可单独运行）
+│   └── static/
+│       ├── index.html    # 网页前端（单文件，无构建步骤）
+│       └── icon.png      # 应用图标
+├── scripts/
+│   └── start_local.ps1   # Windows 本地启动脚本（uv）
+├── tests/
+│   └── test_app.py       # 接口冒烟测试
+├── test-videos/          # 三种技术的测试视频（Pexels 免费授权素材）
+├── Dockerfile            # 容器构建（Cloud Run 等平台直接用仓库根目录构建）
+├── pyproject.toml        # 项目元数据与依赖（uv）
+├── uv.lock
+├── requirements.txt      # pip 依赖清单（与 pyproject.toml 保持一致）
+└── .python-version       # Python 3.12（MediaPipe 0.10.18 要求）
+```
 
-- 首页：开始分析、最近报告、历史入口
-- 拍摄指引：侧后方约 45°、全身入镜、5–15 秒等要求
-- 录制/上传：选择持拍手，调用相机或相册选择视频，也可用示例视频走通流程
-- 分析状态：模拟上传与分析进度
-- 分析报告：阶段评价、优点、主要问题和练习建议
-- 历史记录：查看和删除本地记录
+## 本地运行
 
-## 重要说明
+需要 Python 3.12。
 
-当前报告是**模拟数据**，还没有接入真实的姿态估计或视觉模型。视频只保存在小程序本地临时路径和本地存储记录中，没有上传到服务器。
-
-## 下一步
-
-1. 在开发者工具和真机上验证录制/上传体验。
-2. 决定微信云开发或自建后端。
-3. 接入视频上传、异步分析任务和姿态关键点计算。
-4. 用不同技术的真实视频校准关键帧、指标和建议规则。
-
-## GitHub 自动打包
-
-仓库：https://github.com/bochf/betterminton
-
-推送到 `main` 分支后，GitHub Actions 的 `Package mini program` workflow 会自动生成 `betterminton.zip`，可在仓库的 Actions 页面下载 artifact。也可以在 Actions 页面手动运行该 workflow。
-
-打版本标签时，zip 还会自动发布到 GitHub Release：
+方式一（uv，推荐）：
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+uv run python backend/app.py        # 默认 80 端口，可用 PORT 环境变量改
 ```
+
+Windows PowerShell 也可以运行 `.\scripts\start_local.ps1`（固定 18080 端口，
+并打印局域网地址，方便手机同一 Wi-Fi 访问）。
+
+方式二（pip）：
+
+```bash
+pip install -r requirements.txt
+PORT=8080 python backend/app.py
+```
+
+启动后浏览器打开 `http://127.0.0.1:8080/`（端口按实际设置）。
+
+单独运行分析（不经网页）：
+
+```bash
+python backend/analysis.py <video.mp4> --hand right --technique clear --out output
+# --technique 可选 clear（高远球）/ smash（杀球）/ serve（正手发高远球）
+# 输出 output/report.json、output/annotated.mp4、output/keyframes/*.jpg
+```
+
+## 接口
+
+- `GET /` 网页前端
+- `GET /health` 健康检查，返回 `{"ok": true, "service": "weiyu"}`
+- `POST /analyze` multipart 表单：
+  - `video`：视频文件（mp4，最大 100MB）
+  - `hand`：`right` / `left`，默认 `right`
+  - `technique`：`clear` / `smash` / `serve`，默认 `clear`
+  - 返回 JSON：指标、建议，关键帧以 base64 data URL 附带
+
+## 部署（Google Cloud Run）
+
+在仓库根目录执行（Dockerfile 在根目录，构建上下文为整个仓库）：
+
+```bash
+gcloud run deploy weiyu --source . --region us-east4 \
+  --allow-unauthenticated --memory 2Gi --cpu 1 \
+  --timeout 300 --max-instances 1
+```
+
+服务通过 `PORT` 环境变量监听端口（Cloud Run 自动注入），容器内用
+gunicorn 单 worker 运行，分析超时上限 300 秒。
+
+## 版本与打包
+
+版本号写在 `pyproject.toml` 的 `version` 字段。推送到 `main` 后，
+GitHub Actions（`Package web app` workflow）会自动打包 `weiyu.zip`；
+若该版本还没有对应的 `v<version>` 标签，workflow 会自动创建标签并
+发布 GitHub Release（附 zip）。升版本时改 `pyproject.toml` 的
+`version` 再推送即可。
