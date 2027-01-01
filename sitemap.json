@@ -1,4 +1,0 @@
-{
-  "desc": "羽毛球动作分析原型",
-  "rules": [{ "action": "allow", "page": "*" }]
-}

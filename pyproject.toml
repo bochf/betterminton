@@ -1,0 +1,17 @@
+[project]
+name = "weiyu"
+version = "1.0.0"
+description = "微羽 Weiyu：纯网页版羽毛球技术动作分析（Flask + MediaPipe Pose）"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "flask==3.1.2",
+    "gunicorn==23.0.0",
+    "mediapipe==0.10.18",
+    "opencv-python-headless==4.10.0.84",
+    "numpy<2",
+]
+
+# 应用型项目，不构建/安装为 Python 包；uv 只负责环境与依赖。
+[tool.uv]
+package = false

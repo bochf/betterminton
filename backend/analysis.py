@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""微羽真实分析原型：MediaPipe Pose 提取关键点，计算高远球指标。
+"""微羽姿态分析：MediaPipe Pose 提取关键点，计算技术指标并给出建议。
 
-用法: python analyze_clear.py <video.mp4> [--hand right] [--out DIR]
+支持高远球（clear）、杀球（smash）、正手发高远球（serve）三种技术。
+用法: python analysis.py <video.mp4> [--hand right] [--technique clear] [--out DIR]
 输出: report.json + annotated.mp4（骨架叠加）+ keyframes/*.jpg
 """
 import argparse, json, math, os, sys

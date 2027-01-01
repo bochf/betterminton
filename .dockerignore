@@ -1,0 +1,11 @@
+.git
+.github
+.venv
+__pycache__
+output
+dist
+*.zip
+test-videos
+tests
+scripts
+README.md
