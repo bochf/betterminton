@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>微羽 · 羽毛球动作分析</title>
+<link rel="icon" href="/static/icon.png">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -19,9 +20,8 @@
   header { text-align: center; padding: 34px 0 18px; color: #fff; }
   .logo {
     width: 72px; height: 72px; margin: 0 auto 10px; border-radius: 20px;
-    background: linear-gradient(145deg, #2ee6a8, #19b57a 55%, #0e8a5f);
-    display: flex; align-items: center; justify-content: center; font-size: 38px;
-    box-shadow: 0 12px 28px rgba(25,181,122,.45), inset 0 1px 0 rgba(255,255,255,.5);
+object-fit: cover; display: block;
+    box-shadow: 0 12px 28px rgba(0,0,0,.45);
   }
   h1 { margin: 0; font-size: 32px; letter-spacing: 6px; font-weight: 800; }
   .sub { margin-top: 6px; color: #aeb9f5; font-size: 14px; letter-spacing: 1px; }
@@ -111,7 +111,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="logo">🏸</div>
+    <img class="logo" src="/static/icon.png" alt="微羽">
     <h1>微 羽</h1>
     <div class="sub">羽毛球技术动作分析</div>
     <div class="badge">高远球 · 杀球 · 正手发高远球</div>
