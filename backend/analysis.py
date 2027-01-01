@@ -93,26 +93,6 @@ def main():
     wrist_y = [f[WR][1] if f else None for f in frames]
     wrist_y_s = smooth(wrist_y, 5)
     # 找局部极小值（手腕最高点），间隔至少 0.8 秒，y<0.45 才算头顶击球
-    peaks = []
-    min_gap = int(0.8 * fps)
-    def is_contact(i):
-        f = frames[i]
-        if not f or wrist_y_s[i] is None or wrist_y_s[i] >= 0.45:
-            return False
-        ea = angle((f[SH][0], f[SH][1]), (f[EL][0], f[EL][1]), (f[WR][0], f[WR][1]))
-        # 击球瞬间手臂基本伸直且手腕高于肩，排除引拍时的手腕高点误检
-        if not (ea is not None and ea > 140 and f[WR][1] < f[SH][1]):
-            return False
-        if args.technique == "smash":
-            # 杀球击球点应在身体前方且随挥下放过髋；
-            # 正上方/靠后的头顶挥拍（高远球或后续动作误检）不算杀球
-            post = [frames[j][WR][1] for j in range(i, min(len(frames), i + int(0.6 * fps))) if frames[j]]
-            follow_down = bool(post) and max(post) > f[HIP][1]
-            # 全身入镜才算有效击球：肩/髋宽度过小说明人太靠近镜头或身体出画
-            full_body = abs(f[L_SHOULDER][0] - f[R_SHOULDER][0]) > 0.09 \
-                and abs(f[L_HIP][0] - f[R_HIP][0]) > 0.06
-            return abs(f[WR][0] - f[SH][0]) > 0.10 and follow_down and full_body
-        return True
     # 手腕速度（归一化坐标/秒，平滑）
     wrist_x = [f[WR][0] if f else None for f in frames]
     wrist_x_s = smooth(wrist_x, 5)
@@ -122,6 +102,43 @@ def main():
             speed[i] = math.hypot(wrist_x_s[i]-wrist_x_s[i-1],
                                   wrist_y_s[i]-wrist_y_s[i-1]) * fps
     speed_s = smooth(speed, 3)
+    peaks = []
+    min_gap = int(1.2 * fps)
+    def is_contact(i):
+        f = frames[i]
+        if not f or wrist_y_s[i] is None or wrist_y_s[i] >= 0.45:
+            return False
+        ea = angle((f[SH][0], f[SH][1]), (f[EL][0], f[EL][1]), (f[WR][0], f[WR][1]))
+        # 击球瞬间手臂基本伸直且手腕高于肩，排除引拍时的手腕高点误检
+        if not (ea is not None and ea > 140 and f[WR][1] < f[SH][1]):
+            return False
+        # 真击球的共同特征，排除举手、准备姿势、走动等误检：
+        win = int(0.25 * fps)
+        neighbourhood = [wrist_y_s[j] for j in range(max(0, i-win), min(len(frames), i+win+1))
+                         if wrist_y_s[j] is not None]
+        if neighbourhood and wrist_y_s[i] > min(neighbourhood) + 0.01:
+            return False  # 不是局部最高点
+        speed_win = [speed_s[j] or 0 for j in range(max(0, i-int(0.3*fps)),
+                                                    min(len(frames), i+int(0.3*fps)))]
+        if not speed_win or max(speed_win) < 0.7:
+            return False  # 挥拍速度太慢，不是击球
+        pre = [frames[j] for j in range(max(0, i-int(0.8*fps)), i) if frames[j]]
+        if pre and not any(fr[WR][1] > fr[SH][1] for fr in pre):
+            return False  # 击球前手腕从未低于肩，没有引拍过程
+        post_all = [frames[j][WR][1] for j in range(i, min(len(frames), i+int(0.8*fps))) if frames[j]]
+        if not post_all or max(post_all) < f[SH][1]:
+            return False  # 击球后手腕没有下放过肩，没有随挥
+        full_body = abs(f[L_SHOULDER][0] - f[R_SHOULDER][0]) > 0.09 \
+            and abs(f[L_HIP][0] - f[R_HIP][0]) > 0.06
+        if not full_body:
+            return False  # 身体出画/太靠近镜头
+        if args.technique == "smash":
+            # 杀球击球点应在身体前方且随挥下放过髋；
+            # 正上方/靠后的头顶挥拍（高远球或后续动作误检）不算杀球
+            post = [frames[j][WR][1] for j in range(i, min(len(frames), i + int(0.6 * fps))) if frames[j]]
+            follow_down = bool(post) and max(post) > f[HIP][1]
+            return abs(f[WR][0] - f[SH][0]) > 0.10 and follow_down
+        return True
     if args.technique == "serve":
         # 正手发高远球：下手发球，击球点在腰部附近、手腕速度峰值
         def is_serve_contact(i):
