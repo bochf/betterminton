@@ -128,10 +128,12 @@ def main():
         post_all = [frames[j][WR][1] for j in range(i, min(len(frames), i+int(0.8*fps))) if frames[j]]
         if not post_all or max(post_all) < f[SH][1]:
             return False  # 击球后手腕没有下放过肩，没有随挥
-        full_body = abs(f[L_SHOULDER][0] - f[R_SHOULDER][0]) > 0.09 \
-            and abs(f[L_HIP][0] - f[R_HIP][0]) > 0.06
-        if not full_body:
-            return False  # 身体出画/太靠近镜头
+        if args.technique == "smash":
+            # 杀球额外要求全身入镜；高远球击球时身体侧转，肩/髋投影本就变窄，不能用此门槛
+            full_body = abs(f[L_SHOULDER][0] - f[R_SHOULDER][0]) > 0.09 \
+                and abs(f[L_HIP][0] - f[R_HIP][0]) > 0.06
+            if not full_body:
+                return False
         if args.technique == "smash":
             # 杀球击球点应在身体前方且随挥下放过髋；
             # 正上方/靠后的头顶挥拍（高远球或后续动作误检）不算杀球
