@@ -101,7 +101,18 @@ def main():
             return False
         ea = angle((f[SH][0], f[SH][1]), (f[EL][0], f[EL][1]), (f[WR][0], f[WR][1]))
         # 击球瞬间手臂基本伸直且手腕高于肩，排除引拍时的手腕高点误检
-        return ea is not None and ea > 140 and f[WR][1] < f[SH][1]
+        if not (ea is not None and ea > 140 and f[WR][1] < f[SH][1]):
+            return False
+        if args.technique == "smash":
+            # 杀球击球点应在身体前方且随挥下放过髋；
+            # 正上方/靠后的头顶挥拍（高远球或后续动作误检）不算杀球
+            post = [frames[j][WR][1] for j in range(i, min(len(frames), i + int(0.6 * fps))) if frames[j]]
+            follow_down = bool(post) and max(post) > f[HIP][1]
+            # 全身入镜才算有效击球：肩/髋宽度过小说明人太靠近镜头或身体出画
+            full_body = abs(f[L_SHOULDER][0] - f[R_SHOULDER][0]) > 0.09 \
+                and abs(f[L_HIP][0] - f[R_HIP][0]) > 0.06
+            return abs(f[WR][0] - f[SH][0]) > 0.10 and follow_down and full_body
+        return True
     # 手腕速度（归一化坐标/秒，平滑）
     wrist_x = [f[WR][0] if f else None for f in frames]
     wrist_x_s = smooth(wrist_x, 5)
