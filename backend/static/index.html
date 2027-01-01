@@ -2,108 +2,225 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>微羽 · 羽毛球动作分析</title>
 <style>
-  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-         background: #1b2252; color: #222; margin: 0; padding: 16px; }
-  .card { background: #fff; border-radius: 16px; padding: 20px; margin: 0 auto 16px;
-          max-width: 560px; box-shadow: 0 4px 20px rgba(0,0,0,.25); }
-  h1 { color: #fff; text-align: center; font-size: 26px; margin: 8px 0 4px; }
-  .sub { color: #b9c2ff; text-align: center; margin-bottom: 16px; font-size: 14px; }
-  button { background: #1b2252; color: #fff; border: 0; border-radius: 24px;
-           padding: 12px 20px; font-size: 16px; width: 100%; margin-top: 12px; }
-  button:disabled { opacity: .5; }
-  select, input[type=file] { width: 100%; margin-top: 8px; font-size: 15px; }
-  video { width: 100%; border-radius: 12px; margin-top: 12px; display: none; }
-  .bar-track { background: #e6e8f5; border-radius: 8px; height: 10px; overflow: hidden; }
-  .bar { background: #19b57a; height: 100%; }
-  .phase { margin: 10px 0; }
-  .muted { color: #666; font-size: 14px; }
-  .kf img { width: 31%; margin: 1%; border-radius: 8px; }
-  #status { text-align: center; color: #1b2252; margin-top: 12px; min-height: 20px; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    margin: 0; padding: 0 16px 40px; color: #1c2340;
+    background:
+      radial-gradient(600px 300px at 85% -60px, rgba(25,181,122,.45), transparent 60%),
+      radial-gradient(500px 260px at -10% 120px, rgba(64,110,255,.35), transparent 60%),
+      linear-gradient(160deg, #141a3d 0%, #1b2252 45%, #12294a 100%);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  header { text-align: center; padding: 34px 0 18px; color: #fff; }
+  .logo {
+    width: 72px; height: 72px; margin: 0 auto 10px; border-radius: 20px;
+    background: linear-gradient(145deg, #2ee6a8, #19b57a 55%, #0e8a5f);
+    display: flex; align-items: center; justify-content: center; font-size: 38px;
+    box-shadow: 0 12px 28px rgba(25,181,122,.45), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  h1 { margin: 0; font-size: 32px; letter-spacing: 6px; font-weight: 800; }
+  .sub { margin-top: 6px; color: #aeb9f5; font-size: 14px; letter-spacing: 1px; }
+  .badge {
+    display: inline-block; margin-top: 12px; padding: 4px 14px; border-radius: 999px;
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+    color: #dfe6ff; font-size: 12px;
+  }
+  .card {
+    background: rgba(255,255,255,.97); border-radius: 22px; padding: 22px 20px;
+    margin-bottom: 16px; box-shadow: 0 18px 40px rgba(4,8,32,.35);
+  }
+  .label { font-size: 13px; font-weight: 700; color: #5a648f; letter-spacing: 1px; margin-bottom: 10px; }
+  .seg { display: flex; background: #eef0fa; border-radius: 14px; padding: 4px; gap: 4px; }
+  .seg button {
+    flex: 1; border: 0; background: transparent; padding: 11px 0; border-radius: 11px;
+    font-size: 15px; color: #5a648f; font-weight: 600; cursor: pointer; transition: all .2s;
+  }
+  .seg button.on { background: #1b2252; color: #fff; box-shadow: 0 4px 12px rgba(27,34,82,.35); }
+  .tips {
+    display: flex; gap: 8px; margin: 16px 0 4px; flex-wrap: wrap;
+  }
+  .tip {
+    flex: 1; min-width: 100px; text-align: center; background: #f4f6ff; border-radius: 12px;
+    padding: 9px 4px; font-size: 12px; color: #5a648f; line-height: 1.5;
+  }
+  .tip b { display: block; font-size: 15px; color: #1c2340; }
+  .btns { display: flex; gap: 12px; margin-top: 16px; }
+  .btn {
+    flex: 1; border: 0; border-radius: 16px; padding: 16px 0; font-size: 16px; font-weight: 700;
+    cursor: pointer; transition: transform .15s, box-shadow .15s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-record { background: linear-gradient(145deg, #2ee6a8, #12a06b); color: #fff;
+    box-shadow: 0 10px 22px rgba(18,160,107,.4); }
+  .btn-album { background: #fff; color: #1b2252; border: 2px solid #d9def5; }
+  video { width: 100%; border-radius: 16px; margin-top: 16px; display: none; background: #000; }
+  .btn-go {
+    width: 100%; margin-top: 16px; border: 0; border-radius: 16px; padding: 17px 0;
+    font-size: 17px; font-weight: 800; letter-spacing: 2px; cursor: pointer; color: #fff;
+    background: linear-gradient(145deg, #2b3a8f, #1b2252);
+    box-shadow: 0 12px 26px rgba(27,34,82,.45); transition: all .2s;
+  }
+  .btn-go:disabled { opacity: .35; box-shadow: none; }
+  #status { text-align: center; margin-top: 14px; font-size: 14px; color: #5a648f; min-height: 20px; }
+  .spin {
+    display: inline-block; width: 15px; height: 15px; vertical-align: -2px; margin-right: 7px;
+    border: 2.5px solid #c9d2f5; border-top-color: #1b2252; border-radius: 50%;
+    animation: sp .8s linear infinite;
+  }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  #report { display: none; }
+  .report-head { display: flex; align-items: center; gap: 16px; }
+  .score-ring {
+    width: 86px; height: 86px; flex: none; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: conic-gradient(#19b57a var(--p, 70%), #e8ebf8 0);
+    position: relative;
+  }
+  .score-ring::before {
+    content: ""; position: absolute; inset: 8px; border-radius: 50%; background: #fff;
+  }
+  .score-ring b { position: relative; font-size: 26px; color: #1b2252; }
+  .score-ring span { position: relative; font-size: 11px; color: #8a93b8; }
+  .report-head h2 { margin: 0 0 4px; font-size: 20px; }
+  .muted { color: #8a93b8; font-size: 13px; line-height: 1.6; }
+  h3 { font-size: 15px; margin: 22px 0 10px; color: #1b2252; }
+  .phase { margin: 13px 0; }
+  .phase-top { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+  .phase-top b { font-weight: 700; }
+  .phase-top span { color: #19b57a; font-weight: 800; }
+  .bar-track { background: #eceef9; border-radius: 999px; height: 9px; overflow: hidden; }
+  .bar { height: 100%; border-radius: 999px; width: 0;
+    background: linear-gradient(90deg, #2ee6a8, #12a06b); transition: width 1s cubic-bezier(.2,.8,.2,1); }
+  .bar.low { background: linear-gradient(90deg, #ffb347, #ff7b54); }
+  .advice {
+    background: linear-gradient(145deg, #f2fbf6, #eaf7ff); border: 1px solid #d7f0e2;
+    border-radius: 14px; padding: 13px 15px; margin: 9px 0; font-size: 14px; line-height: 1.65;
+  }
+  .kf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .kf figure { margin: 0; }
+  .kf img { width: 100%; border-radius: 10px; display: block; }
+  .kf figcaption { text-align: center; font-size: 11px; color: #8a93b8; margin-top: 4px; }
+  footer { text-align: center; color: rgba(255,255,255,.45); font-size: 12px; margin-top: 8px; }
 </style>
 </head>
 <body>
-<h1>微羽</h1>
-<div class="sub">羽毛球技术动作分析 · 当前支持高远球</div>
-<div class="card">
-  <label>持拍手
-    <select id="hand"><option value="right">右手持拍</option><option value="left">左手持拍</option></select>
-  </label>
-  <p style="margin:14px 0 0;">录制或上传视频（5–15 秒，侧后方 45°，全身入镜）</p>
-  <div style="display:flex;gap:10px;">
-    <button type="button" id="btn-record" style="flex:1;">📷 录制视频</button>
-    <button type="button" id="btn-album" style="flex:1;">🖼 从相册选择</button>
+<div class="wrap">
+  <header>
+    <div class="logo">🏸</div>
+    <h1>微 羽</h1>
+    <div class="sub">羽毛球技术动作分析</div>
+    <div class="badge">当前支持 · 高远球</div>
+  </header>
+
+  <div class="card">
+    <div class="label">持 拍 手</div>
+    <div class="seg" id="hand-seg">
+      <button type="button" data-hand="right" class="on">右手持拍</button>
+      <button type="button" data-hand="left">左手持拍</button>
+    </div>
+
+    <div class="tips">
+      <div class="tip"><b>45°</b>侧后方机位</div>
+      <div class="tip"><b>5–15 秒</b>1–3 次击球</div>
+      <div class="tip"><b>全身入镜</b>头、脚、球拍</div>
+    </div>
+
+    <div class="btns">
+      <button type="button" class="btn btn-record" id="btn-record">📷 录制视频</button>
+      <button type="button" class="btn btn-album" id="btn-album">🖼 从相册选择</button>
+    </div>
+    <input type="file" id="video-record" accept="video/*" capture="environment" hidden>
+    <input type="file" id="video-album" accept="video/*" hidden>
+    <video id="preview" controls playsinline></video>
+    <button type="button" class="btn-go" id="go" disabled>开 始 分 析</button>
+    <div id="status"></div>
   </div>
-  <input type="file" id="video-record" accept="video/*" capture="environment" hidden>
-  <input type="file" id="video-album" accept="video/*" hidden>
-  <video id="preview" controls playsinline></video>
-  <button id="go" disabled>开始分析</button>
-  <div id="status"></div>
+
+  <div class="card" id="report"></div>
+  <footer>微羽 Weiyu · 动作分析仅供训练参考</footer>
 </div>
-<div class="card" id="report" style="display:none"></div>
 <script>
+let hand = 'right';
+document.querySelectorAll('#hand-seg button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#hand-seg button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); hand = b.dataset.hand;
+  });
+});
 const recordInput = document.getElementById('video-record');
 const albumInput = document.getElementById('video-album');
-let fileInput = albumInput;
-document.getElementById('btn-record').addEventListener('click', () => recordInput.click());
-document.getElementById('btn-album').addEventListener('click', () => albumInput.click());
 const go = document.getElementById('go');
 const statusEl = document.getElementById('status');
+let chosen = null;
+document.getElementById('btn-record').addEventListener('click', () => recordInput.click());
+document.getElementById('btn-album').addEventListener('click', () => albumInput.click());
 [recordInput, albumInput].forEach(inp => inp.addEventListener('change', () => {
-  fileInput = inp;
-  const f = fileInput.files[0];
-  go.disabled = !f;
-  if (f) {
+  chosen = inp.files[0] || null;
+  go.disabled = !chosen;
+  if (chosen) {
     const v = document.getElementById('preview');
-    v.src = URL.createObjectURL(f); v.style.display = 'block';
+    v.src = URL.createObjectURL(chosen); v.style.display = 'block';
+    statusEl.textContent = '已选择视频，点“开始分析”';
   }
 }));
 go.addEventListener('click', async () => {
-  const f = fileInput.files[0];
-  if (!f) return;
+  if (!chosen) return;
   go.disabled = true;
-  statusEl.textContent = '上传并分析中，约需 5–15 秒…';
+  statusEl.innerHTML = '<span class="spin"></span>上传并分析中，约需 10–20 秒…';
   const form = new FormData();
-  form.append('video', f);
-  form.append('hand', document.getElementById('hand').value);
+  form.append('video', chosen);
+  form.append('hand', hand);
   try {
     const resp = await fetch('/analyze', { method: 'POST', body: form });
     const data = await resp.json();
     if (!data.ok) throw new Error(data.error + ' ' + (data.detail || ''));
-    statusEl.textContent = '分析完成';
+    statusEl.textContent = '分析完成 ✓';
     render(data);
   } catch (e) {
     statusEl.textContent = '分析失败：' + e.message;
   } finally { go.disabled = false; }
 });
 function phase(name, percent, note) {
-  return `<div class="phase"><b>${name}</b> <span class="muted">${percent}%</span>
-    <div class="bar-track"><div class="bar" style="width:${percent}%"></div></div>
-    <div class="muted">${note}</div></div>`;
+  const p = Math.max(5, Math.min(100, Math.round(percent)));
+  return `<div class="phase">
+    <div class="phase-top"><b>${name}</b><span>${p} 分</span></div>
+    <div class="bar-track"><div class="bar${p < 60 ? ' low' : ''}" data-w="${p}"></div></div>
+    <div class="muted" style="margin-top:5px">${note}</div></div>`;
 }
 function render(d) {
-  let html = `<h2>高远球动作报告</h2>
-    <p class="muted">真实分析 · 检出 ${d.strokes_detected} 次高远球 · 关键点覆盖率 ${Math.round(d.pose_coverage*100)}%</p>`;
+  const scores = [];
+  let body = '';
   d.strokes.forEach(s => {
-    html += phase(`第${s.stroke}拍 · 击球点`,
-      Math.max(10, Math.min(100, Math.round(s.wrist_above_head_ratio*300))),
-      `手腕高于头顶约身高的 ${Math.round(s.wrist_above_head_ratio*100)}%，击球时刻 ${s.contact_time_s} 秒`);
-    html += phase(`第${s.stroke}拍 · 手臂伸展`,
-      Math.round(s.elbow_angle_at_contact_deg/180*100),
-      `击球瞬间肘角 ${s.elbow_angle_at_contact_deg}°，膝角 ${s.knee_angle_at_contact_deg}°`);
-    html += phase(`第${s.stroke}拍 · 随挥`, s.follow_through_below_hip ? 85 : 50,
-      s.follow_through_below_hip ? '随挥完整，手腕自然下放过髋' : '随挥后手腕没有下放到髋部以下');
+    const a = Math.max(10, Math.min(100, s.wrist_above_head_ratio * 300));
+    const b = s.elbow_angle_at_contact_deg / 180 * 100;
+    const c = s.follow_through_below_hip ? 85 : 50;
+    scores.push(a, b, c);
+    body += `<h3>第 ${s.stroke} 拍 · 击球于 ${s.contact_time_s} 秒</h3>`;
+    body += phase('击球点高度', a, `手腕高于头顶约身高的 ${Math.round(s.wrist_above_head_ratio*100)}%`);
+    body += phase('手臂伸展', b, `击球瞬间肘角 ${s.elbow_angle_at_contact_deg}° · 膝角 ${s.knee_angle_at_contact_deg}°`);
+    body += phase('随挥完整度', c, s.follow_through_below_hip ? '随挥完整，手腕自然下放过髋' : '随挥后手腕没有下放到髋部以下');
   });
-  html += '<h3>建议</h3>' + d.advice.map(a => `<p>• ${a}</p>`).join('');
+  const total = scores.length ? Math.round(scores.reduce((x,y)=>x+y,0)/scores.length) : 0;
+  let html = `<div class="report-head">
+      <div class="score-ring" style="--p:${total}%"><b>${total}</b><span>综合评分</span></div>
+      <div><h2>高远球动作报告</h2>
+      <div class="muted">真实分析 · 检出 ${d.strokes_detected} 次高远球<br>姿态关键点覆盖率 ${Math.round(d.pose_coverage*100)}%</div></div>
+    </div>` + body;
+  html += '<h3>💡 改进建议</h3>' + d.advice.map(a => `<div class="advice">${a}</div>`).join('');
   const kf = Object.keys(d.keyframes || {}).sort();
   if (kf.length) {
-    html += '<h3>关键帧（引拍 / 击球 / 随挥）</h3><div class="kf">' +
-      kf.map(k => `<img src="${d.keyframes[k]}" alt="${k}">`).join('') + '</div>';
+    const names = ['引拍', '击球', '随挥'];
+    html += '<h3>🎞 关键帧</h3><div class="kf">' + kf.map((k, i) =>
+      `<figure><img src="${d.keyframes[k]}" alt="${k}"><figcaption>第${Math.floor(i/3)+1}拍 · ${names[i%3]}</figcaption></figure>`).join('') + '</div>';
   }
   const r = document.getElementById('report');
   r.innerHTML = html; r.style.display = 'block';
+  requestAnimationFrame(() => document.querySelectorAll('.bar').forEach(el => el.style.width = el.dataset.w + '%'));
   r.scrollIntoView({ behavior: 'smooth' });
 }
 </script>
